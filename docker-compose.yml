@@ -1,0 +1,47 @@
+services:
+  web-server:
+    image: nginx:alpine
+    ports:
+      - "9080:80" # เข้าใช้งานผ่านคอมพิวเตอร์ที่ http://localhost:9080
+  my-first:
+    build:
+      context: .
+      dockerfile: Dockerfile # เข้าใช้งานผ่านคอมพิวเตอร์ที่ http://localhost:9081
+    ports:
+      - "9081:80"
+  my-nginx:
+    image: nginx:alpine
+    ports:
+      - "9082:80" # เข้าใช้งานผ่านคอมพิวเตอร์ที่ http://localhost:9082
+    volumes:
+      - ./website:/usr/share/nginx/html # เชื่อมโฟลเดอร์ในเครื่องเข้ากับ container
+  mydb:
+    image: mysql
+    restart: always
+    environment:
+      - MYSQL_ROOT_PASSWORD=pwd1234
+    volumes:
+      - mysqldata:/var/lib/mysql
+
+  myadmin:
+    image: phpmyadmin
+    restart: always
+    environment:
+      - PMA_HOST=mydb
+    ports:
+      - "9083:80"
+    depends_on:
+      - mydb
+
+  node-22:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.node-22
+    restart: on-failure
+    command: ["sleep", "infinity"]
+    volumes:
+      - dev_data:/home/dev/source
+    
+volumes:
+  mysqldata:
+  dev_data:
